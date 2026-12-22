@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  dubbo-demo-consumer.xml —— 通过 Spring 配置引用远程服务（Dubbo 2.6.x 官方文档写法）
+
+  官方文档的三点提示，这里都对应上了：
+    1. 该接口需单独打包，在服务提供方和消费方共享  -> dubbo-api 模块
+    2. 对服务消费方隐藏实现                        -> 消费方只依赖接口
+    3. 也可以使用 IoC 注入                        -> <constructor-arg ref="greetingService"/>
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:dubbo="http://dubbo.apache.org/schema/dubbo"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+                           http://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://dubbo.apache.org/schema/dubbo
+                           http://dubbo.apache.org/schema/dubbo/dubbo.xsd">
+
+    <!-- 消费方应用名，用于计算依赖关系，不是匹配条件，不要与提供方一样 -->
+    <dubbo:application name="consumer-of-dubbo-provider-app"/>
+
+    <!-- 注册中心
+         qos.enable=false 是 Dubbo 2.6.x 的 QOS 开关（读注册中心 URL 上的参数），
+         QOS 默认监听 22222，和同机的 provider 冲突 -->
+    <dubbo:registry address="zookeeper://127.0.0.1:2181?qos.enable=false"/>
+
+    <!-- 消费端参数：超时 3 秒、不重试（演示用，避免失败时反复重试刷屏） -->
+    <dubbo:consumer timeout="3000" retries="0"/>
+
+    <!-- 生成远程服务代理，可以和本地 bean 一样使用 greetingService -->
+    <dubbo:reference id="greetingService" interface="com.fxy.dubbo.api.GreetingService"/>
+
+    <!-- consumer 自己的本地业务层，用 IoC 方式把远程代理注入进去 -->
+    <bean id="userService" class="com.fxy.dubbo.consumer.service.UserServiceImpl">
+        <constructor-arg ref="greetingService"/>
+    </bean>
+
+</beans>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  dubbo-demo-provider.xml —— 用 Spring 配置声明暴露服务（Dubbo 2.6.x 官方文档写法）
+
+  命名空间说明：
+    Dubbo 2.6.2 的 jar 里 META-INF/spring.schemas 映射的是
+        http://dubbo.apache.org/schema/dubbo -> META-INF/dubbo.xsd
+        http://code.alibabatech.com/schema/dubbo -> META-INF/compat/dubbo.xsd
+    网上老文档里写的 http://www.apache.org/dubbo/schema/dubbo 是 2.5.x 时代的地址，
+    在 2.6.2 上会找不到 handler。
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:dubbo="http://dubbo.apache.org/schema/dubbo"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+                           http://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://dubbo.apache.org/schema/dubbo
+                           http://dubbo.apache.org/schema/dubbo/dubbo.xsd">
+
+    <!-- 提供方应用信息，用于计算依赖关系 -->
+    <dubbo:application name="dubbo-provider"/>
+
+    <!-- 注册中心：容器里的 zookeeper:3.4.11，宿主端口 2181
+         qos.enable=false 是 Dubbo 2.6.x 的 QOS 开关（读的是注册中心 URL 上的参数，
+         不是系统属性），QOS 默认监听 22222，同机跑 provider/consumer 会端口冲突 -->
+    <dubbo:registry address="zookeeper://127.0.0.1:2181?qos.enable=false"/>
+
+    <!-- 指定通信规则，用 dubbo 协议在 20880 端口暴露服务 -->
+    <dubbo:protocol name="dubbo" port="20880"/>
+
+    <!-- 声明暴露的服务接口，ref指向服务的真正的实现对象 -->
+    <dubbo:service interface="com.fxy.dubbo.api.GreetingService" ref="greetingService"/>
+
+    <!-- 和本地 bean 一样实现服务 -->
+    <bean id="greetingService" class="com.fxy.dubbo.provider.GreetingServiceImpl"/>
+
+</beans>
