@@ -29,6 +29,8 @@
     <!-- 生成远程服务代理，可以和本地 bean 一样使用 greetingService -->
     <dubbo:reference id="greetingService" interface="com.fxy.dubbo.api.GreetingService"/>
 
+    <dubbo:monitor protocol="registry"></dubbo:monitor>
+
     <!-- consumer 自己的本地业务层，用 IoC 方式把远程代理注入进去 -->
     <bean id="userService" class="com.fxy.dubbo.consumer.service.UserServiceImpl">
         <constructor-arg ref="greetingService"/>

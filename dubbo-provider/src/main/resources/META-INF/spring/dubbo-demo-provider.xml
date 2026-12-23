@@ -31,7 +31,10 @@
     <!-- 声明暴露的服务接口，ref指向服务的真正的实现对象 -->
     <dubbo:service interface="com.fxy.dubbo.api.GreetingService" ref="greetingService"/>
 
+    <dubbo:monitor protocol="registry"></dubbo:monitor>
+
     <!-- 和本地 bean 一样实现服务 -->
     <bean id="greetingService" class="com.fxy.dubbo.provider.GreetingServiceImpl"/>
+
 
 </beans>
