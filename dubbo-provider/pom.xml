@@ -72,9 +72,11 @@
             <artifactId>netty-resolver</artifactId>
         </dependency>
 
+        <!-- Spring XML 写法用的 Spring 4.3.30（Dubbo 2.7 的 XML 扩展兼容 4.3 和 5.x，这里锁 4.3） -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
+            <version>${spring.version}</version>
         </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>

@@ -1,0 +1,35 @@
+# ==============================================================================
+# 服务消费方（Spring Boot 整合版）配置
+#
+# 对应 XML 版 dubbo-demo-consumer.xml：
+#
+#   <dubbo:application name="consumer-of-..."/>  → dubbo.application.name
+#   <dubbo:registry address="zookeeper://..."/>  → dubbo.registry.address
+#   <dubbo:consumer timeout="3000" retries="0"/> → dubbo.consumer.timeout / dubbo.consumer.retries
+#   <dubbo:reference id="greetingService"/>      → 代码上的 @DubboReference（没有对应配置项）
+#   <dubbo:monitor protocol="registry"/>          → dubbo.monitor.protocol
+# ==============================================================================
+
+spring:
+  application:
+    name: dubbo-consumer-springboot
+
+dubbo:
+  application:
+    # 消费方应用名，用于计算依赖关系，不要和提供方同名
+    name: dubbo-consumer-springboot
+    # 同机多进程时关掉 QOS 的 22222 端口
+    qos-enable: false
+
+  registry:
+    address: zookeeper://127.0.0.1:2181
+
+  consumer:
+    # 超时 3 秒、不重试（演示用，避免失败时反复重试刷屏）
+    timeout: 3000
+    retries: 0
+    # 启动时不检查提供者是否在线，provider 后起来也能自动恢复调用
+    check: false
+
+  monitor:
+    protocol: registry

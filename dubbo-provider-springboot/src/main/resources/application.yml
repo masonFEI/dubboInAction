@@ -1,0 +1,43 @@
+# ==============================================================================
+# 服务提供方（Spring Boot 整合版）配置
+#
+# 下面每一个 dubbo.* 节点，都对应 XML 版 dubbo-demo-provider.xml 里的一个声明：
+#
+#   <dubbo:application name="dubbo-provider"/>       → dubbo.application.name
+#   <dubbo:registry address="zookeeper://..."/>       → dubbo.registry.address
+#   <dubbo:protocol name="dubbo" port="20880"/>      → dubbo.protocol.name / dubbo.protocol.port
+#   <dubbo:service interface="..." ref="..."/>        → 代码上的 @DubboService（没有对应配置项）
+#   <dubbo:monitor protocol="registry"/>              → dubbo.monitor.protocol
+#
+# 服务扫描的包用 @EnableDubbo(scanBasePackages=...) 声明，
+# 也可以在这里写 dubbo.scan.base-packages，两者等价。
+# ==============================================================================
+
+spring:
+  application:
+    name: dubbo-provider-springboot
+
+dubbo:
+  application:
+    name: dubbo-provider-springboot
+    # QOS（运维命令口）默认监听 22222，同机跑多个 Dubbo 进程会端口冲突，这里关掉。
+    # Dubbo 源码里就是按这个属性名判断的：
+    # "qos won't be started because it is disabled. Please check dubbo.application.qos.enable ..."
+    qos-enable: false
+
+  registry:
+    # 注册中心：和 XML 版同一个 ZK 容器
+    address: zookeeper://127.0.0.1:2181
+
+  protocol:
+    name: dubbo
+    # 端口特意用 20881，避开 XML 版 provider 占用的 20880，两个版本可以同时跑
+    port: 20881
+
+  provider:
+    # 服务端超时（毫秒）
+    timeout: 3000
+
+  monitor:
+    # 把监控数据写进 ZK，由 dubbo-monitor-simple 容器收集
+    protocol: registry

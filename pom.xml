@@ -16,6 +16,9 @@
         <module>dubbo-api</module>
         <module>dubbo-provider</module>
         <module>dubbo-consumer</module>
+        <!-- Spring Boot 整合版（注解写法），与上面的 XML 写法并行共存 -->
+        <module>dubbo-provider-springboot</module>
+        <module>dubbo-consumer-springboot</module>
     </modules>
 
     <properties>
@@ -32,6 +35,10 @@
         <!-- Dubbo 2.7 的默认传输层是 netty4（2.6.x 默认是 netty3） -->
         <netty.version>4.1.66.Final</netty.version>
         <spring.version>4.3.30.RELEASE</spring.version>
+        <!-- Spring Boot 整合版用的版本：Boot 2.7.18 对应 Spring Framework 5.3.31、要求 JDK8+
+             （Boot 3.x 就要 JDK17 了，和本工程 source/target 8 的设定冲突） -->
+        <spring.boot.version>2.7.18</spring.boot.version>
+        <spring.framework.version>5.3.31</spring.framework.version>
         <slf4j.version>1.7.36</slf4j.version>
         <maven.compiler.plugin.version>3.8.1</maven.compiler.plugin.version>
         <maven.shade.plugin.version>3.2.4</maven.shade.plugin.version>
@@ -59,6 +66,14 @@
                         <artifactId>netty-all</artifactId>
                     </exclusion>
                 </exclusions>
+            </dependency>
+
+            <!-- Dubbo 的 Spring Boot 整合：starter 2.7.23 会自动带上 dubbo-config-spring、
+                 dubbo-spring-boot-autoconfigure(-compatible)，版本必须和上面的 dubbo 主 jar 一致 -->
+            <dependency>
+                <groupId>org.apache.dubbo</groupId>
+                <artifactId>dubbo-spring-boot-starter</artifactId>
+                <version>${dubbo.version}</version>
             </dependency>
 
             <!-- 注册中心客户端（curator） -->
@@ -171,12 +186,11 @@
                 <version>${netty.version}</version>
             </dependency>
 
-            <!-- Dubbo 2.7.x 的 Spring XML 扩展兼容 Spring 4.3 和 5.x，这里继续用 4.3.30 -->
-            <dependency>
-                <groupId>org.springframework</groupId>
-                <artifactId>spring-context</artifactId>
-                <version>${spring.version}</version>
-            </dependency>
+            <!-- 注意：spring-context 不在这里统一钉版本。
+                 XML 版模块（dubbo-provider / dubbo-consumer）需要 Spring 4.3.30，
+                 Spring Boot 版模块需要 Spring 5.3.31，
+                 parent 一旦钉死就会同时污染两个版本线（实测 parent 的直接声明会盖过子模块导入的 BOM），
+                 所以改为：XML 版在各自 pom 里显式写版本，Spring Boot 版由自己的 spring-framework-bom 决定。 -->
             <dependency>
                 <groupId>org.slf4j</groupId>
                 <artifactId>slf4j-simple</artifactId>
@@ -202,6 +216,12 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-shade-plugin</artifactId>
                     <version>${maven.shade.plugin.version}</version>
+                </plugin>
+                <!-- Spring Boot 整合版的打包插件（repackage 生成可执行 fat jar） -->
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring.boot.version}</version>
                 </plugin>
             </plugins>
         </pluginManagement>
